@@ -121,7 +121,7 @@ Console.WriteLine($"Size reduction: {result.Metrics.SizeReductionPercentage:F1}%
 | RedundancyReductionWeight | Weight for redundancy reduction in fitness calculation | 0.3 |
 | InheritanceWeight | Weight for inheritance in fitness calculation | 0.2 |
 | CodeAlignmentWeight | Weight for code alignment in fitness calculation | 0.1 |
-| MaxHierarchyDepth | Maximum hierarchy depth to allow | 5 |
+| MaxHierarchyDepth | Maximum hierarchy depth to allow, or `null` for unbounded (the tree grows as deep as the project needs; budgets, not a depth cap, are the real bound) | null (unbounded) |
 | EvolutionConfig | Configuration for the genetic algorithm | Default config |
 
 #### EvolutionConfig
@@ -199,7 +199,8 @@ dotnet run --project src/Cli -- \
   --output /path/to/output \
   [--docs /path/to/docs] \
   [--json-only] \
-  [--max-minutes 5]
+  [--max-minutes 5] \
+  [--max-depth N]
 ```
 
 Options:
@@ -211,6 +212,7 @@ Options:
 | `--docs` | Directory scanned for documentation (`.md`, `.html`, `.txt`, `.docx`) | none |
 | `--json-only` | Write only `spectree.json`, skip the `.md` files | false |
 | `--max-minutes` | Maximum time in minutes for hierarchy optimization | 5 |
+| `--max-depth` | Maximum hierarchy depth (positive integer); omit or pass 0/negative for unbounded | unbounded |
 | `--mistral-api-key` | Mistral AI API key (falls back to the local deterministic extractor) | `MISTRAL_API_KEY` env |
 
 The absolute path of the written `spectree.json` is printed to **stdout**
