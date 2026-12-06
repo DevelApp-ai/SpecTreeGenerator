@@ -242,7 +242,7 @@ namespace SpecTreeGenerator.HierarchyOptimization.Guardrails
             return false;
         }
 
-        private static List<List<string>> FindCycles(IReadOnlyDictionary<string, List<string>> adjacency)
+        private static List<List<string>> FindCycles(Dictionary<string, List<string>> adjacency)
         {
             var cycles = new List<List<string>>();
             var state = new Dictionary<string, int>(StringComparer.Ordinal); // 0=unvisited implicit, 1=in stack, 2=done
@@ -263,7 +263,7 @@ namespace SpecTreeGenerator.HierarchyOptimization.Guardrails
 
         private static void Visit(
             string node,
-            IReadOnlyDictionary<string, List<string>> adjacency,
+            Dictionary<string, List<string>> adjacency,
             Dictionary<string, int> state,
             List<string> stack,
             List<List<string>> cycles)
