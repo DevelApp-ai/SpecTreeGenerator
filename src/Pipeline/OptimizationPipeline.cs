@@ -334,10 +334,18 @@ namespace SpecTreeGenerator.Pipeline
             ReportProgress(PipelineStage.OutputGeneration, "Generating output files", 0);
             var outputFilePaths = GenerateOutputFiles(optimizationResult.OptimizedSpecifications, config.OutputDirectory);
             var metrics = OptimizationMetrics.FromHierarchyOptimizationMetrics(optimizationResult.Metrics);
+            var hierarchyPolicy = new HierarchyPolicy
+            {
+                MaxDepth = config.OptimizerConfig.MaxHierarchyDepth,
+                NodeBudgetChars = config.OptimizerConfig.NodeBudgetChars,
+                TotalPromptBudgetChars = config.OptimizerConfig.TotalPromptBudgetChars,
+                MaxConditionalDepth = config.OptimizerConfig.MaxConditionalDepth
+            };
             var specTreeDocument = SpecTreeJsonWriter.BuildDocument(
                 optimizationResult.OptimizedSpecifications,
                 metrics,
-                config.SourceCodeDirectory);
+                config.SourceCodeDirectory,
+                hierarchyPolicy);
             var specTreeJsonPath = SpecTreeJsonWriter.Write(specTreeDocument, config.OutputDirectory);
             ReportProgress(PipelineStage.OutputGeneration, "Output files generated", 100);
 
