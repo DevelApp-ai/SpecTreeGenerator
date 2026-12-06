@@ -102,7 +102,7 @@ namespace SpecTreeGenerator.Cli.Guardrails
             return File.Exists(mdPath) ? (int)new FileInfo(mdPath).Length : 0;
         }
 
-        private static List<string> ValidateParentChain(IReadOnlyDictionary<string, string?> parentOf)
+        private static List<string> ValidateParentChain(Dictionary<string, string?> parentOf)
         {
             var violations = new List<string>();
             foreach (var id in parentOf.Keys)

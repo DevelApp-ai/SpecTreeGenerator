@@ -36,7 +36,7 @@ public class SpecTreeValidatorTests
             ["b"] = "a",
             ["c"] = "b"
         };
-        var policy = new HierarchyPolicy { MaxDepth = 2 };
+        var policy = new HierarchyPolicy { MaxDepth = 1 };
 
         var violations = SpecTreeValidator.ValidateBudgets(parentOf, _ => 1, policy);
 
