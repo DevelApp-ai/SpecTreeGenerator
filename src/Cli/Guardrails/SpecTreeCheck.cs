@@ -99,7 +99,7 @@ namespace SpecTreeGenerator.Cli.Guardrails
             }
 
             var mdPath = Path.Combine(treeDirectory, node.OutputFileName);
-            return File.Exists(mdPath) ? new FileInfo(mdPath).Length : 0;
+            return File.Exists(mdPath) ? (int)new FileInfo(mdPath).Length : 0;
         }
 
         private static List<string> ValidateParentChain(IReadOnlyDictionary<string, string?> parentOf)

@@ -96,7 +96,7 @@ namespace SpecTreeGenerator.Pipeline
             IReadOnlyList<SpecificationFile> specifications,
             OptimizationMetrics metrics,
             string sourceCodeDirectory,
-            HierarchyPolicy? hierarchyPolicy)
+            Common.Models.HierarchyPolicy? hierarchyPolicy)
         {
             ArgumentNullException.ThrowIfNull(specifications);
             ArgumentNullException.ThrowIfNull(metrics);
@@ -169,7 +169,7 @@ namespace SpecTreeGenerator.Pipeline
             };
         }
 
-        private static HierarchyPolicyDto ToDto(HierarchyPolicy? policy)
+        private static HierarchyPolicyDto ToDto(Common.Models.HierarchyPolicy? policy)
         {
             return new HierarchyPolicyDto
             {
