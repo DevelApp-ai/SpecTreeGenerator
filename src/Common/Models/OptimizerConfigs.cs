@@ -45,6 +45,31 @@ namespace SpecTreeGenerator.Common.Models
         public int? MaxHierarchyDepth { get; set; }
 
         /// <summary>
+        /// Per-node prompt budget in characters, emitted into the hierarchy
+        /// policy (spectree.json hierarchy_policy.node_budget_chars), or null
+        /// for no per-node cap. Budgets, not a depth cap, are the practical
+        /// bound on tree size (SpecTree method section 2.7).
+        /// </summary>
+        public int? NodeBudgetChars { get; set; }
+
+        /// <summary>
+        /// Budget in characters for the whole root-to-node prompt chain,
+        /// emitted into the hierarchy policy
+        /// (spectree.json hierarchy_policy.total_prompt_budget_chars), or null
+        /// for no total cap.
+        /// </summary>
+        public int? TotalPromptBudgetChars { get; set; }
+
+        /// <summary>
+        /// Maximum nesting depth of business-conditional splits (one child
+        /// intent per branch of an if/else/switch over a business
+        /// discriminator), emitted into the hierarchy policy
+        /// (spectree.json hierarchy_policy.max_conditional_depth), or null for
+        /// no cap.
+        /// </summary>
+        public int? MaxConditionalDepth { get; set; }
+
+        /// <summary>
         /// Additional settings
         /// </summary>
         public Dictionary<string, object> AdditionalSettings { get; set; } = new Dictionary<string, object>();
