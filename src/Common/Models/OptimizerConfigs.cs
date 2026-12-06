@@ -40,9 +40,9 @@ namespace SpecTreeGenerator.Common.Models
         /// Maximum hierarchy depth to allow. Null (the default) means unbounded:
         /// the spec tree grows as deep as the project needs, bounded in practice
         /// by the per-node and total prompt budgets enforced at generation time
-        /// (SpecTree method §2.7). Set a positive value to cap depth explicitly.
+        /// (SpecTree method section 2.7). Set a positive value to cap depth explicitly.
         /// </summary>
-        public int? MaxHierarchyDepth { get; set; } = null;
+        public int? MaxHierarchyDepth { get; set; }
 
         /// <summary>
         /// Additional settings
