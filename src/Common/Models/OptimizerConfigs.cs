@@ -37,9 +37,12 @@ namespace SpecTreeGenerator.Common.Models
         public double CodeAlignmentWeight { get; set; } = 0.1;
 
         /// <summary>
-        /// Maximum hierarchy depth to allow
+        /// Maximum hierarchy depth to allow. Null (the default) means unbounded:
+        /// the spec tree grows as deep as the project needs, bounded in practice
+        /// by the per-node and total prompt budgets enforced at generation time
+        /// (SpecTree method section 2.7). Set a positive value to cap depth explicitly.
         /// </summary>
-        public int MaxHierarchyDepth { get; set; } = 5;
+        public int? MaxHierarchyDepth { get; set; }
 
         /// <summary>
         /// Additional settings
