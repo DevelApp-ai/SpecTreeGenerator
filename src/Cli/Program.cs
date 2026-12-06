@@ -15,17 +15,11 @@ namespace SpecTreeGenerator.Cli
     ///
     /// Usage:
     ///   spectree --source &lt;dir&gt; [--output &lt;dir&gt;] [--docs &lt;dir&gt;] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]
-    ///   spectree check --tree &lt;dir&gt;
     /// </summary>
     public static class Program
     {
         public static async Task<int> Main(string[] args)
         {
-            if (args.Length > 0 && args[0] == "check")
-            {
-                return await RunCheckAsync(args);
-            }
-
             string? source = null;
             var output = Directory.GetCurrentDirectory();
             string? docs = null;
@@ -64,12 +58,10 @@ namespace SpecTreeGenerator.Cli
                         break;
                     case "--help" or "-h":
                         Console.Out.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]");
-                        Console.Out.WriteLine("       spectree check --tree <dir>");
                         return 0;
                     default:
                         Console.Error.WriteLine($"Unknown argument: {args[i]}");
                         Console.Error.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]");
-                        Console.Error.WriteLine("       spectree check --tree <dir>");
                         return 2;
                 }
             }
@@ -92,41 +84,6 @@ namespace SpecTreeGenerator.Cli
             }
             i++;
             return args[i];
-        }
-
-        private static async Task<int> RunCheckAsync(string[] args)
-        {
-            string? treeDir = null;
-            for (var i = 1; i < args.Length; i++)
-            {
-                if (args[i] == "--tree")
-                {
-                    treeDir = Value(args, ref i);
-                }
-                else
-                {
-                    Console.Error.WriteLine($"Unknown argument: {args[i]}");
-                    Console.Error.WriteLine("Usage: spectree check --tree <dir>");
-                    return 2;
-                }
-            }
-
-            if (string.IsNullOrEmpty(treeDir) || !Directory.Exists(treeDir))
-            {
-                Console.Error.WriteLine("Error: --tree must point to an existing directory containing spectree.json.");
-                return 2;
-            }
-
-            var violations = Guardrails.SpecTreeCheck.Run(treeDir);
-            foreach (var v in violations)
-            {
-                Console.Error.WriteLine($"deny: {v}");
-            }
-
-            Console.Out.WriteLine(violations.Count == 0
-                ? "spectree check: OK"
-                : $"spectree check: {violations.Count} violation(s)");
-            return violations.Count == 0 ? 0 : 1;
         }
 
         private static async Task RunAsync(
