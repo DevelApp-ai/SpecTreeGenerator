@@ -14,7 +14,7 @@ namespace SpecTreeGenerator.Cli
     /// CitizenCodeLab project import.
     ///
     /// Usage:
-    ///   spectree --source &lt;dir&gt; [--output &lt;dir&gt;] [--docs &lt;dir&gt;] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]
+    ///   spectree --source &lt;dir&gt; [--output &lt;dir&gt;] [--docs &lt;dir&gt;] [--json-only] [--max-minutes N] [--mistral-api-key KEY]
     /// </summary>
     public static class Program
     {
@@ -25,7 +25,6 @@ namespace SpecTreeGenerator.Cli
             string? docs = null;
             var jsonOnly = false;
             var maxMinutes = 5;
-            int? maxDepth = null;
             var mistralKey = Environment.GetEnvironmentVariable("MISTRAL_API_KEY") ?? string.Empty;
 
             for (var i = 0; i < args.Length; i++)
@@ -47,21 +46,15 @@ namespace SpecTreeGenerator.Cli
                     case "--max-minutes":
                         maxMinutes = int.TryParse(Value(args, ref i), out var minutes) ? minutes : 5;
                         break;
-                    case "--max-depth":
-                        // 0 or negative means unbounded (null), matching the
-                        // hierarchy policy: depth is dynamic, bounded in practice
-                        // by the per-node and total prompt budgets, not a fixed cap.
-                        maxDepth = int.TryParse(Value(args, ref i), out var depth) && depth > 0 ? depth : null;
-                        break;
                     case "--mistral-api-key":
                         mistralKey = Value(args, ref i);
                         break;
                     case "--help" or "-h":
-                        Console.Out.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]");
+                        Console.Out.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--mistral-api-key KEY]");
                         return 0;
                     default:
                         Console.Error.WriteLine($"Unknown argument: {args[i]}");
-                        Console.Error.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]");
+                        Console.Error.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--mistral-api-key KEY]");
                         return 2;
                 }
             }
@@ -72,7 +65,7 @@ namespace SpecTreeGenerator.Cli
                 return 2;
             }
 
-            await RunAsync(source, output, docs, jsonOnly, maxMinutes, maxDepth, mistralKey);
+            await RunAsync(source, output, docs, jsonOnly, maxMinutes, mistralKey);
             return 0;
         }
 
@@ -92,7 +85,6 @@ namespace SpecTreeGenerator.Cli
             string? docs,
             bool jsonOnly,
             int maxMinutes,
-            int? maxDepth,
             string mistralKey)
         {
             Console.Error.WriteLine($"SpecTreeGenerator: analyzing {source}");
@@ -103,8 +95,7 @@ namespace SpecTreeGenerator.Cli
                 OutputDirectory = output,
                 OptimizerConfig = new HierarchyOptimizerConfig
                 {
-                    MaxOptimizationTimeMinutes = Math.Max(1, maxMinutes),
-                    MaxHierarchyDepth = maxDepth
+                    MaxOptimizationTimeMinutes = Math.Max(1, maxMinutes)
                 },
                 MistralApiKey = mistralKey
             };

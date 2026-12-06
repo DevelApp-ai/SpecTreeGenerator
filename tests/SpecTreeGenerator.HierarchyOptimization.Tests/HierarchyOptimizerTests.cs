@@ -162,12 +162,4 @@ public class HierarchyOptimizerTests
 
         Assert.NotNull(result);
     }
-
-    [Fact]
-    public void MaxHierarchyDepth_DefaultsToNull_Unbounded()
-    {
-        var config = new HierarchyOptimizerConfig();
-
-        Assert.Null(config.MaxHierarchyDepth);
-    }
 }
