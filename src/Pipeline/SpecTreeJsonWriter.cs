@@ -24,6 +24,18 @@ namespace SpecTreeGenerator.Pipeline
     }
 
     /// <summary>
+    /// The per-project hierarchy policy serialized as the hierarchy_policy block
+    /// in spectree.json. Null values mean unbounded/unset.
+    /// </summary>
+    public class HierarchyPolicyDto
+    {
+        public int? MaxDepth { get; set; }
+        public int? NodeBudgetChars { get; set; }
+        public int? TotalPromptBudgetChars { get; set; }
+        public int? MaxConditionalDepth { get; set; }
+    }
+
+    /// <summary>
     /// Root document of the spec-tree JSON contract (spectree.json) consumed by
     /// downstream tools such as CitizenCodeLab project import.
     /// </summary>
@@ -32,6 +44,7 @@ namespace SpecTreeGenerator.Pipeline
         public string SchemaVersion { get; set; } = "1.0";
         public DateTime GeneratedAtUtc { get; set; } = DateTime.UtcNow;
         public string SourceCodeDirectory { get; set; } = string.Empty;
+        public HierarchyPolicyDto HierarchyPolicy { get; set; } = new HierarchyPolicyDto();
         public List<SpecTreeNodeDto> Roots { get; set; } = new List<SpecTreeNodeDto>();
         public OptimizationMetricsDto Metrics { get; set; } = new OptimizationMetricsDto();
     }
@@ -72,6 +85,19 @@ namespace SpecTreeGenerator.Pipeline
             OptimizationMetrics metrics,
             string sourceCodeDirectory)
         {
+            return BuildDocument(specifications, metrics, sourceCodeDirectory, null);
+        }
+
+        /// <summary>
+        /// Builds the tree document from the flat list of optimized specifications,
+        /// including the per-project hierarchy policy.
+        /// </summary>
+        public static SpecTreeDocumentDto BuildDocument(
+            IReadOnlyList<SpecificationFile> specifications,
+            OptimizationMetrics metrics,
+            string sourceCodeDirectory,
+            Common.Models.HierarchyPolicy? hierarchyPolicy)
+        {
             ArgumentNullException.ThrowIfNull(specifications);
             ArgumentNullException.ThrowIfNull(metrics);
 
@@ -100,6 +126,7 @@ namespace SpecTreeGenerator.Pipeline
             return new SpecTreeDocumentDto
             {
                 SourceCodeDirectory = sourceCodeDirectory ?? string.Empty,
+                HierarchyPolicy = ToDto(hierarchyPolicy),
                 Roots = roots,
                 Metrics = new OptimizationMetricsDto
                 {
@@ -139,6 +166,17 @@ namespace SpecTreeGenerator.Pipeline
                 FilePath = spec.FilePath,
                 OutputFileName = GetOutputFileName(spec),
                 Metadata = spec.Metadata
+            };
+        }
+
+        private static HierarchyPolicyDto ToDto(Common.Models.HierarchyPolicy? policy)
+        {
+            return new HierarchyPolicyDto
+            {
+                MaxDepth = policy?.MaxDepth,
+                NodeBudgetChars = policy?.NodeBudgetChars,
+                TotalPromptBudgetChars = policy?.TotalPromptBudgetChars,
+                MaxConditionalDepth = policy?.MaxConditionalDepth
             };
         }
 

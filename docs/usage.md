@@ -122,6 +122,9 @@ Console.WriteLine($"Size reduction: {result.Metrics.SizeReductionPercentage:F1}%
 | InheritanceWeight | Weight for inheritance in fitness calculation | 0.2 |
 | CodeAlignmentWeight | Weight for code alignment in fitness calculation | 0.1 |
 | MaxHierarchyDepth | Maximum hierarchy depth to allow, or `null` for unbounded (the tree grows as deep as the project needs; budgets, not a depth cap, are the real bound) | null (unbounded) |
+| NodeBudgetChars | Per-node prompt budget in characters, written into `hierarchy_policy.node_budget_chars`, or `null` for no per-node cap | null |
+| TotalPromptBudgetChars | Root-to-node prompt-chain budget in characters, written into `hierarchy_policy.total_prompt_budget_chars`, or `null` for no total cap | null |
+| MaxConditionalDepth | Maximum nesting depth of business-conditional splits, written into `hierarchy_policy.max_conditional_depth`, or `null` for no cap | null |
 | EvolutionConfig | Configuration for the genetic algorithm | Default config |
 
 #### EvolutionConfig
@@ -153,6 +156,12 @@ initial `.ai` specification files).
   "schemaVersion": "1.0",
   "generatedAtUtc": "2026-10-15T19:40:00Z",
   "sourceCodeDirectory": "/path/to/your/code",
+  "hierarchy_policy": {
+    "max_depth": null,
+    "node_budget_chars": null,
+    "total_prompt_budget_chars": null,
+    "max_conditional_depth": null
+  },
   "roots": [
     {
       "id": "<specification id>",
@@ -187,6 +196,11 @@ Notes for consumers:
   the output directory.
 - `metadata` is an open dictionary; keys are added by the consolidation and
   optimization stages.
+- `hierarchy_policy` is the per-project guardrail block consumed by
+  `spectree check` and the CI gate. Every value is nullable; `null` means
+  unbounded/unset, so a missing policy never fails a tree. `max_depth`
+  defaults to unbounded — the prompt budgets (`node_budget_chars`,
+  `total_prompt_budget_chars`) are the practical bound on tree size.
 
 ### CLI
 
@@ -217,6 +231,31 @@ Options:
 
 The absolute path of the written `spectree.json` is printed to **stdout**
 (only that path, for easy scripting); progress and diagnostics go to stderr.
+
+### Guardrails: spectree check
+
+The same CLI runs the agent-side guardrail pre-check on an existing tree
+(the machine-checkable half of the policy-as-code guardrails; the CI
+pull-request gate remains authoritative):
+
+```bash
+dotnet run --project src/Cli -- check --tree /path/to/output
+```
+
+`spectree check` loads `spectree.json` plus the generated `.md` files from
+the tree directory and validates:
+
+- the `hierarchy_policy` budgets (`max_depth`, `node_budget_chars`,
+  `total_prompt_budget_chars`), where `null` means unbounded;
+- the parent chain for cycles;
+- every co-located `*.policy.rego` file with the OPA CLI when it is on
+  `PATH` (deny decisions fail the check); without OPA the policies are
+  reported in audit mode (warn only);
+- conditional-split proposals (if/else/switch branching over a business
+  discriminator, reported against `max_conditional_depth`).
+
+Exit code `0` means no deny-level violations; `1` means violations were
+found (each printed as `deny: ...` on stderr); `2` is a usage error.
 
 ## Advanced Usage
 

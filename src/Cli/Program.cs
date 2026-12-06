@@ -10,16 +10,23 @@ namespace SpecTreeGenerator.Cli
 {
     /// <summary>
     /// Command-line entry point for generating an optimized spec tree from an
-    /// existing codebase. Designed for embedding by downstream tools such as
+    /// existing codebase, and for running the agent-side guardrail pre-check on
+    /// an existing tree. Designed for embedding by downstream tools such as
     /// CitizenCodeLab project import.
     ///
     /// Usage:
     ///   spectree --source &lt;dir&gt; [--output &lt;dir&gt;] [--docs &lt;dir&gt;] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]
+    ///   spectree check --tree &lt;dir&gt;
     /// </summary>
     public static class Program
     {
         public static async Task<int> Main(string[] args)
         {
+            if (args.Length > 0 && args[0] == "check")
+            {
+                return RunCheck(args);
+            }
+
             string? source = null;
             var output = Directory.GetCurrentDirectory();
             string? docs = null;
@@ -58,10 +65,12 @@ namespace SpecTreeGenerator.Cli
                         break;
                     case "--help" or "-h":
                         Console.Out.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]");
+                        Console.Out.WriteLine("       spectree check --tree <dir>");
                         return 0;
                     default:
                         Console.Error.WriteLine($"Unknown argument: {args[i]}");
                         Console.Error.WriteLine("Usage: spectree --source <dir> [--output <dir>] [--docs <dir>] [--json-only] [--max-minutes N] [--max-depth N] [--mistral-api-key KEY]");
+                        Console.Error.WriteLine("       spectree check --tree <dir>");
                         return 2;
                 }
             }
@@ -73,6 +82,56 @@ namespace SpecTreeGenerator.Cli
             }
 
             await RunAsync(source, output, docs, jsonOnly, maxMinutes, maxDepth, mistralKey);
+            return 0;
+        }
+
+        /// <summary>
+        /// Agent-side guardrail pre-check: validates an existing spec tree
+        /// (spectree.json plus the generated .md files) against its
+        /// hierarchy_policy and any co-located *.policy.rego files. Exit code 0
+        /// means no deny-level violations; 1 means violations were found. The CI
+        /// pull-request gate remains authoritative.
+        /// </summary>
+        private static int RunCheck(string[] args)
+        {
+            string? tree = null;
+
+            for (var i = 1; i < args.Length; i++)
+            {
+                switch (args[i])
+                {
+                    case "--tree":
+                        tree = Value(args, ref i);
+                        break;
+                    case "--help" or "-h":
+                        Console.Out.WriteLine("Usage: spectree check --tree <dir>");
+                        return 0;
+                    default:
+                        Console.Error.WriteLine($"Unknown argument: {args[i]}");
+                        Console.Error.WriteLine("Usage: spectree check --tree <dir>");
+                        return 2;
+                }
+            }
+
+            if (string.IsNullOrEmpty(tree) || !Directory.Exists(tree))
+            {
+                Console.Error.WriteLine("Error: check requires --tree to point to an existing directory.");
+                return 2;
+            }
+
+            var violations = Guardrails.SpecTreeCheck.Run(tree);
+            foreach (var violation in violations)
+            {
+                Console.Error.WriteLine($"deny: {violation}");
+            }
+
+            if (violations.Count > 0)
+            {
+                Console.Error.WriteLine($"spectree check: {violations.Count} violation(s) in {tree}");
+                return 1;
+            }
+
+            Console.Out.WriteLine($"spectree check: OK ({tree})");
             return 0;
         }
 
