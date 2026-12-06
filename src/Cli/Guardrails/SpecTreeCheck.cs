@@ -19,6 +19,8 @@ namespace SpecTreeGenerator.Cli.Guardrails
     /// </summary>
     public static class SpecTreeCheck
     {
+        private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+
         /// <summary>
         /// Runs all guardrail checks against the tree in <paramref name="treeDirectory"/>.
         /// Returns the list of deny-level violations; empty means the tree passes.
@@ -35,8 +37,7 @@ namespace SpecTreeGenerator.Cli.Guardrails
                 return violations;
             }
 
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var document = JsonSerializer.Deserialize<SpecTreeDocumentDto>(File.ReadAllText(jsonPath), options);
+            var document = JsonSerializer.Deserialize<SpecTreeDocumentDto>(File.ReadAllText(jsonPath), SerializerOptions);
             if (document == null)
             {
                 violations.Add($"{jsonPath} could not be parsed as a spec-tree document");
@@ -125,7 +126,7 @@ namespace SpecTreeGenerator.Cli.Guardrails
         }
 
         private static void Flatten(
-            IEnumerable<SpecTreeNodeDto> nodes,
+            List<SpecTreeNodeDto> nodes,
             string? parentId,
             Dictionary<string, string?> parentOf,
             List<SpecTreeNodeDto> flat)
