@@ -292,9 +292,9 @@ internal static class EvidenceFixture
     }
 
     /// <summary>Evaluates a manifest (default world when null) with default authorities plus configuration.</summary>
-    public static EvidenceEvaluationResult Evaluate(string? manifestJson = null, Action<EvidenceValidatorOptions>? configureOptions = null)
+    public static EvidenceEvaluationResult Evaluate(ManifestOptions? manifestOptions = null, Action<EvidenceValidatorOptions>? configureOptions = null)
     {
-        ManifestParseResult parsed = ManifestParser.Parse(manifestJson ?? ManifestJson());
+        ManifestParseResult parsed = ManifestParser.Parse(ManifestJson(manifestOptions));
         if (parsed.Manifest is null)
         {
             throw new InvalidOperationException("fixture manifest failed to parse: " + string.Join("; ", parsed.Errors));
@@ -304,9 +304,9 @@ internal static class EvidenceFixture
     }
 
     /// <summary>Evaluates and returns the projection for a single obligation.</summary>
-    public static EvidenceProjection EvaluateSingle(string obligationId, string? manifestJson = null, Action<EvidenceValidatorOptions>? configureOptions = null)
+    public static EvidenceProjection EvaluateSingle(string obligationId, ManifestOptions? manifestOptions = null, Action<EvidenceValidatorOptions>? configureOptions = null)
     {
-        return Evaluate(manifestJson, configureOptions).Projections.Single(projection => projection.ObligationId == obligationId);
+        return Evaluate(manifestOptions, configureOptions).Projections.Single(projection => projection.ObligationId == obligationId);
     }
 
     private static string Property(string name, string value)
