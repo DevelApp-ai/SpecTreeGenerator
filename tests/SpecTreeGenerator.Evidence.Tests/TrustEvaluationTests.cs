@@ -8,6 +8,7 @@ public sealed class TrustEvaluationTests
 {
     private static readonly string[] LarsbuchApprovers = { "larsbuch" };
     private static readonly string[] BoundAddContractHashes = { "sha256:" + EvidenceFixture.AddContractHash };
+    private static readonly string[] UnboundHashes = { "sha256:" + EvidenceHashing.Sha256Hex("unbound") };
 
     private static void AssertReason(IReadOnlyList<string> reasons, string fragment)
     {
@@ -115,7 +116,7 @@ public sealed class TrustEvaluationTests
     {
         EvidenceProjection projection = EvidenceFixture.EvaluateSingle(EvidenceFixture.AddObligationId, new ManifestOptions
         {
-            AddTrust = new TrustOptions { BoundArtifactHashes = new[] { "sha256:" + EvidenceHashing.Sha256Hex("unbound") } },
+            AddTrust = new TrustOptions { BoundArtifactHashes = UnboundHashes },
         });
         Assert.Equal(TrustFacet.Untrusted, projection.Trust);
         AssertReason(projection.TrustGapReasons, "does not bind assumption source artifact hash");

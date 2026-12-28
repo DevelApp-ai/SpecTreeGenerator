@@ -6,6 +6,11 @@ namespace SpecTreeGenerator.Evidence.Tests;
 /// <summary>Parser and structural validation fixtures per TDS-0002 section 7.3.</summary>
 public sealed class ManifestValidationTests
 {
+    private static readonly string[] DuplicatedDependsOn = { EvidenceFixture.AddObligationId, EvidenceFixture.AddObligationId };
+    private static readonly string[] UnknownDependency = { "OBL-NOPE" };
+    private static readonly string[] UnknownAssumption = { "ASM-NOPE" };
+    private static readonly string[] SubDependency = { EvidenceFixture.SubObligationId };
+
     [Fact]
     public void ValidManifest_ParsesAndValidates()
     {
@@ -106,7 +111,7 @@ public sealed class ManifestValidationTests
     {
         ManifestValidationResult result = EvidenceValidator.ValidateManifest(EvidenceFixture.Manifest(new ManifestOptions
         {
-            SubObligation = new ObligationOptions { DependsOn = new[] { EvidenceFixture.AddObligationId, EvidenceFixture.AddObligationId } },
+            SubObligation = new ObligationOptions { DependsOn = DuplicatedDependsOn },
         }));
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("duplicate entries", StringComparison.Ordinal));
@@ -117,7 +122,7 @@ public sealed class ManifestValidationTests
     {
         ManifestValidationResult result = EvidenceValidator.ValidateManifest(EvidenceFixture.Manifest(new ManifestOptions
         {
-            SubObligation = new ObligationOptions { DependsOn = new[] { "OBL-NOPE" } },
+            SubObligation = new ObligationOptions { DependsOn = UnknownDependency },
         }));
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("unknown dependency obligation 'OBL-NOPE'", StringComparison.Ordinal));
@@ -128,7 +133,7 @@ public sealed class ManifestValidationTests
     {
         ManifestValidationResult result = EvidenceValidator.ValidateManifest(EvidenceFixture.Manifest(new ManifestOptions
         {
-            AddObligation = new ObligationOptions { AssumptionIds = new[] { "ASM-NOPE" } },
+            AddObligation = new ObligationOptions { AssumptionIds = UnknownAssumption },
         }));
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("unknown assumption 'ASM-NOPE'", StringComparison.Ordinal));
@@ -150,7 +155,7 @@ public sealed class ManifestValidationTests
     {
         ManifestValidationResult result = EvidenceValidator.ValidateManifest(EvidenceFixture.Manifest(new ManifestOptions
         {
-            AddTrust = new TrustOptions { AssumptionIds = new[] { "ASM-NOPE" } },
+            AddTrust = new TrustOptions { AssumptionIds = UnknownAssumption },
         }));
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("trust decision", StringComparison.Ordinal) && error.Contains("ASM-NOPE", StringComparison.Ordinal));
@@ -161,7 +166,7 @@ public sealed class ManifestValidationTests
     {
         ManifestValidationResult result = EvidenceValidator.ValidateManifest(EvidenceFixture.Manifest(new ManifestOptions
         {
-            AddObligation = new ObligationOptions { DependsOn = new[] { EvidenceFixture.SubObligationId } },
+            AddObligation = new ObligationOptions { DependsOn = SubDependency },
         }));
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, error => error.Contains("dependency cycle", StringComparison.Ordinal));
