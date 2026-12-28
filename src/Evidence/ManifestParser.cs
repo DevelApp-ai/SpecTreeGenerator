@@ -125,7 +125,7 @@ public static class ManifestParser
         return new SpecTreeBinding(commit, rootHash);
     }
 
-    private static IReadOnlyList<Obligation>? ParseObligations(JsonElement element, List<string> errors)
+    private static List<Obligation>? ParseObligations(JsonElement element, List<string> errors)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
@@ -239,7 +239,7 @@ public static class ManifestParser
         return new ApprovalReference(pr, actor);
     }
 
-    private static IReadOnlyList<TestBinding>? ParseTests(JsonElement element, string path, List<string> errors)
+    private static List<TestBinding>? ParseTests(JsonElement element, string path, List<string> errors)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
@@ -274,7 +274,7 @@ public static class ManifestParser
         return tests;
     }
 
-    private static IReadOnlyList<ImplementationBinding>? ParseImplementations(JsonElement element, string path, List<string> errors)
+    private static List<ImplementationBinding>? ParseImplementations(JsonElement element, string path, List<string> errors)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
@@ -379,7 +379,7 @@ public static class ManifestParser
         return new ReceiptReference(artifactPath, sha256);
     }
 
-    private static IReadOnlyList<HierarchyEdge>? ParseEdges(JsonElement element, List<string> errors)
+    private static List<HierarchyEdge>? ParseEdges(JsonElement element, List<string> errors)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
@@ -485,7 +485,7 @@ public static class ManifestParser
         return null;
     }
 
-    private static IReadOnlyList<AssumptionRecord>? ParseAssumptions(JsonElement element, List<string> errors)
+    private static List<AssumptionRecord>? ParseAssumptions(JsonElement element, List<string> errors)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
@@ -549,7 +549,7 @@ public static class ManifestParser
         return new AssumptionSource(artifactPath, sha256);
     }
 
-    private static IReadOnlyList<TrustDecision>? ParseTrustDecisions(JsonElement element, List<string> errors)
+    private static List<TrustDecision>? ParseTrustDecisions(JsonElement element, List<string> errors)
     {
         if (element.ValueKind != JsonValueKind.Array)
         {
