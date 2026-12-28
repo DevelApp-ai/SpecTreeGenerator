@@ -1,4 +1,5 @@
 using SpecTreeGenerator.Evidence;
+using static SpecTreeGenerator.Evidence.Tests.EvidenceFixture;
 
 namespace SpecTreeGenerator.Evidence.Tests;
 
@@ -12,10 +13,10 @@ public sealed class ManifestValidationTests
         Assert.True(parsed.Success, string.Join("; ", parsed.Errors));
         ManifestValidationResult result = EvidenceValidator.ValidateManifest(parsed.Manifest!);
         Assert.True(result.IsValid, string.Join("; ", result.Errors));
-        Assert.Equal(2, parsed.Manifest.Obligations.Count);
-        Assert.Single(parsed.Manifest.HierarchyObligations);
-        Assert.Equal(2, parsed.Manifest.Assumptions.Count);
-        Assert.Equal(2, parsed.Manifest.TrustDecisions.Count);
+        Assert.Equal(2, parsed.Manifest!.Obligations.Count);
+        Assert.Single(parsed.Manifest!.HierarchyObligations);
+        Assert.Equal(2, parsed.Manifest!.Assumptions.Count);
+        Assert.Equal(2, parsed.Manifest!.TrustDecisions.Count);
     }
 
     [Fact]
