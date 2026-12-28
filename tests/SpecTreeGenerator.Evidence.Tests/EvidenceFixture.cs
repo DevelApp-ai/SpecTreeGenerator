@@ -35,6 +35,14 @@ internal static class EvidenceFixture
     public static readonly string OutputDigest = "sha256:" + EvidenceHashing.Sha256Hex("output");
     public static readonly string EmptyAggregateHash = EvidenceHashing.AggregateHash(Array.Empty<string>());
 
+    private static readonly string[] IntentSeatApprovers = { "intent-seat" };
+    private static readonly string[] LarsbuchApprovers = { "larsbuch" };
+    private static readonly string[] NoneLimitations = { "none" };
+    private static readonly string[] BoundAddIntentHashes = { "sha256:" + AddIntentHash };
+    private static readonly string[] BoundAddContractHashes = { "sha256:" + AddContractHash };
+    private static readonly string[] BoundSubIntentHashes = { "sha256:" + SubIntentHash };
+    private static readonly string[] BoundSubContractHashes = { "sha256:" + SubContractHash };
+
     /// <summary>A serialized receipt plus the sha-256 of its bytes.</summary>
     public sealed record BuiltReceipt(string Json, string Sha256);
 
@@ -154,8 +162,11 @@ internal static class EvidenceFixture
         string implHash = isAdd ? AddImplHash : SubImplHash;
         string runId = isAdd ? "9001" : "9002";
         string checkRunId = isAdd ? "5001" : "5002";
-        string dependencyHash = isAdd ? EmptyAggregateHash : EvidenceHashing.AggregateHash(new[] { AddContractHash });
+        string[] contractHashes = { AddContractHash };
+        string dependencyHash = isAdd ? EmptyAggregateHash : EvidenceHashing.AggregateHash(contractHashes);
         string[] assumptionIds = isAdd ? new[] { AddAssumptionId } : new[] { SubAssumptionId };
+        string[] testHashes = { testHash };
+        string[] implementationHashes = { implHash };
         VerificationReceipt receipt = new(
             SchemaVersion: ReceiptParser.SchemaVersion,
             ObligationId: options?.ObligationId ?? obligationId,
@@ -163,8 +174,8 @@ internal static class EvidenceFixture
             Commit: options?.Commit ?? ManifestCommit,
             IntentSha256: options?.IntentSha256 ?? intentHash,
             ContractSha256: contractHash,
-            TestsSha256: options?.TestsSha256 ?? EvidenceHashing.AggregateHash(new[] { testHash }),
-            ImplementationSha256: EvidenceHashing.AggregateHash(new[] { implHash }),
+            TestsSha256: options?.TestsSha256 ?? EvidenceHashing.AggregateHash(testHashes),
+            ImplementationSha256: EvidenceHashing.AggregateHash(implementationHashes),
             ConfigurationSha256: ConfigurationHash,
             DependencySha256: options?.DependencySha256 ?? dependencyHash,
             SpecTreeRootSha256: RootHash,
@@ -186,7 +197,7 @@ internal static class EvidenceFixture
             AssumptionIds: options?.AssumptionIds ?? assumptionIds,
             TrustedBoundaryVersion: "1",
             TrustedBoundarySize: "0",
-            UnresolvedLimitations: new[] { "none" });
+            UnresolvedLimitations: NoneLimitations);
         string integrity = ReceiptParser.ComputeIntegrityHash(receipt);
         VerificationReceipt final = receipt with { ReceiptHash = options?.ReceiptHashOverride ?? "sha256:" + integrity };
         string json = ReceiptParser.SerializeReceipt(final);
@@ -252,12 +263,12 @@ internal static class EvidenceFixture
     {
         Dictionary<string, ApprovalDecision> decisions = new(StringComparer.Ordinal)
         {
-            ["101"] = new ApprovalDecision(true, true, new[] { "intent-seat" }, new[] { "sha256:" + AddIntentHash }),
-            ["102"] = new ApprovalDecision(true, true, new[] { "intent-seat" }, new[] { "sha256:" + AddContractHash }),
-            ["103"] = new ApprovalDecision(true, true, new[] { "intent-seat" }, new[] { "sha256:" + SubIntentHash }),
-            ["104"] = new ApprovalDecision(true, true, new[] { "intent-seat" }, new[] { "sha256:" + SubContractHash }),
-            ["201"] = new ApprovalDecision(true, true, new[] { "larsbuch" }, new[] { "sha256:" + AddContractHash }),
-            ["202"] = new ApprovalDecision(true, true, new[] { "larsbuch" }, new[] { "sha256:" + SubContractHash }),
+            ["101"] = new ApprovalDecision(true, true, IntentSeatApprovers, BoundAddIntentHashes),
+            ["102"] = new ApprovalDecision(true, true, IntentSeatApprovers, BoundAddContractHashes),
+            ["103"] = new ApprovalDecision(true, true, IntentSeatApprovers, BoundSubIntentHashes),
+            ["104"] = new ApprovalDecision(true, true, IntentSeatApprovers, BoundSubContractHashes),
+            ["201"] = new ApprovalDecision(true, true, LarsbuchApprovers, BoundAddContractHashes),
+            ["202"] = new ApprovalDecision(true, true, LarsbuchApprovers, BoundSubContractHashes),
         };
         mutate?.Invoke(decisions);
         return new StaticApprovalAuthority(decisions);
@@ -368,7 +379,8 @@ internal static class EvidenceFixture
             properties.Add(NestedProperty("receipt", "{\n        " + Property("path", receiptPath) + ",\n        " + Property("sha256", options?.ReceiptSha256 ?? "sha256:" + receipt.Sha256) + "\n      }"));
         }
 
-        properties.Add(NestedProperty("assumptionIds", StringArray(options?.AssumptionIds ?? new[] { assumptionId })));
+        string[] defaultAssumptionIds = { assumptionId };
+        properties.Add(NestedProperty("assumptionIds", StringArray(options?.AssumptionIds ?? defaultAssumptionIds)));
         properties.Add(NestedProperty("dependsOnObligationIds", StringArray(options?.DependsOn ?? dependsOn)));
         if (options?.ExtraProperty is not null)
         {
@@ -400,8 +412,9 @@ internal static class EvidenceFixture
 
     private static string TestJson(string path, string sha256)
     {
+        string[] covers = { "CL-ADD" };
         return "{\n          " + Property("path", path) + ",\n          " + Property("sha256", sha256)
-            + ",\n          " + NestedProperty("covers", StringArray(new[] { "CL-ADD" })) + "\n        }";
+            + ",\n          " + NestedProperty("covers", StringArray(covers)) + "\n        }";
     }
 
     private static string ImplementationJson(string path, string commit, string sha256)
@@ -411,6 +424,7 @@ internal static class EvidenceFixture
 
     private static string EdgeJson(EdgeOptions? options)
     {
+        string[] requiredIds = { AddObligationId };
         List<string> properties = new()
         {
             Property("id", options?.Id ?? EdgeId),
@@ -418,7 +432,7 @@ internal static class EvidenceFixture
             Property("sourceNodeId", "N-CALC-SUB"),
             Property("targetNodeId", "N-CALC"),
             Property("obligationId", options?.ObligationId ?? SubObligationId),
-            NestedProperty("requiredObligationIds", StringArray(new[] { AddObligationId })),
+            NestedProperty("requiredObligationIds", StringArray(requiredIds)),
             NestedProperty("interactionObligationIds", StringArray(Array.Empty<string>())),
         };
         if (options?.ReferenceKindNull == true)
@@ -451,15 +465,18 @@ internal static class EvidenceFixture
 
     private static string TrustJson(string id, string assumptionId, string obligationId, string approvalPr, string boundHash, TrustOptions? options)
     {
+        string[] defaultAssumptionIds = { assumptionId };
+        string[] obligationIds = { obligationId };
+        string[] defaultBoundHashes = { "sha256:" + boundHash };
         List<string> properties = new()
         {
             Property("id", id),
-            NestedProperty("assumptionIds", StringArray(options?.AssumptionIds ?? new[] { assumptionId })),
+            NestedProperty("assumptionIds", StringArray(options?.AssumptionIds ?? defaultAssumptionIds)),
             Property("consumer", options?.Consumer ?? PilotConsumer),
-            NestedProperty("obligationIds", StringArray(new[] { obligationId })),
+            NestedProperty("obligationIds", StringArray(obligationIds)),
             Property("approvedBy", "larsbuch"),
             Property("approvalPr", options?.ApprovalPr ?? approvalPr),
-            NestedProperty("boundArtifactHashes", StringArray(options?.BoundArtifactHashes ?? new[] { "sha256:" + boundHash })),
+            NestedProperty("boundArtifactHashes", StringArray(options?.BoundArtifactHashes ?? defaultBoundHashes)),
         };
         if (options?.ReviewAfterNull == true)
         {

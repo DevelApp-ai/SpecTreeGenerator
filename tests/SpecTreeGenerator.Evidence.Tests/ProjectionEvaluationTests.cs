@@ -6,6 +6,11 @@ namespace SpecTreeGenerator.Evidence.Tests;
 /// <summary>Facet evaluation and projection fixtures per TDS-0002 sections 5.2, 8 and 10.2.</summary>
 public sealed class ProjectionEvaluationTests
 {
+    private static readonly string[] IntentSeatApprovers = { "intent-seat" };
+    private static readonly string[] SomeoneElseApprovers = { "someone-else" };
+    private static readonly string[] BoundAddIntentHashes = { "sha256:" + EvidenceFixture.AddIntentHash };
+    private static readonly string[] UnboundHashes = { "sha256:" + EvidenceHashing.Sha256Hex("unbound") };
+
     private static void AssertReason(IReadOnlyList<string> reasons, string fragment)
     {
         Assert.Contains(reasons, reason => reason.Contains(fragment, StringComparison.Ordinal));
@@ -38,7 +43,7 @@ public sealed class ProjectionEvaluationTests
     public void ApprovalPrUnmerged_LeavesCandidate()
     {
         EvidenceProjection projection = EvidenceFixture.EvaluateSingle(EvidenceFixture.AddObligationId, configureOptions: options =>
-            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["101"] = new ApprovalDecision(true, false, new[] { "intent-seat" }, new[] { "sha256:" + EvidenceFixture.AddIntentHash })));
+            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["101"] = new ApprovalDecision(true, false, IntentSeatApprovers, BoundAddIntentHashes)));
         Assert.Equal(SemanticState.Candidate, projection.SemanticState);
         Assert.False(projection.CurrentProofClaim);
         AssertReason(projection.BlockingReasons, "approval PR '101' is not merged");
@@ -58,7 +63,7 @@ public sealed class ProjectionEvaluationTests
     public void ApprovalActorMismatch_LeavesCandidate()
     {
         EvidenceProjection projection = EvidenceFixture.EvaluateSingle(EvidenceFixture.AddObligationId, configureOptions: options =>
-            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["101"] = new ApprovalDecision(true, true, new[] { "someone-else" }, new[] { "sha256:" + EvidenceFixture.AddIntentHash })));
+            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["101"] = new ApprovalDecision(true, true, SomeoneElseApprovers, BoundAddIntentHashes)));
         Assert.Equal(SemanticState.Candidate, projection.SemanticState);
         AssertReason(projection.BlockingReasons, "was not approved by actor 'intent-seat'");
     }
@@ -67,7 +72,7 @@ public sealed class ProjectionEvaluationTests
     public void ApprovalArtifactHashUnbound_LeavesCandidate()
     {
         EvidenceProjection projection = EvidenceFixture.EvaluateSingle(EvidenceFixture.AddObligationId, configureOptions: options =>
-            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["101"] = new ApprovalDecision(true, true, new[] { "intent-seat" }, new[] { "sha256:" + EvidenceHashing.Sha256Hex("unbound") })));
+            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["101"] = new ApprovalDecision(true, true, IntentSeatApprovers, UnboundHashes)));
         Assert.Equal(SemanticState.Candidate, projection.SemanticState);
         AssertReason(projection.BlockingReasons, "does not bind artifact hash");
     }

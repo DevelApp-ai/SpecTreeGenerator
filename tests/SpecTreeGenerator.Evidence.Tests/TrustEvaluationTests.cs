@@ -6,6 +6,9 @@ namespace SpecTreeGenerator.Evidence.Tests;
 /// <summary>Consumer-scoped trust fixtures per TDS-0002 sections 5.2 and 8.</summary>
 public sealed class TrustEvaluationTests
 {
+    private static readonly string[] LarsbuchApprovers = { "larsbuch" };
+    private static readonly string[] BoundAddContractHashes = { "sha256:" + EvidenceFixture.AddContractHash };
+
     private static void AssertReason(IReadOnlyList<string> reasons, string fragment)
     {
         Assert.Contains(reasons, reason => reason.Contains(fragment, StringComparison.Ordinal));
@@ -79,7 +82,7 @@ public sealed class TrustEvaluationTests
     public void UnmergedTrustApprovalPr_IsUntrusted()
     {
         EvidenceProjection projection = EvidenceFixture.EvaluateSingle(EvidenceFixture.AddObligationId, configureOptions: options =>
-            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["201"] = new ApprovalDecision(true, false, new[] { "larsbuch" }, new[] { "sha256:" + EvidenceFixture.AddContractHash })));
+            options.Approvals = EvidenceFixture.Approvals(decisions => decisions["201"] = new ApprovalDecision(true, false, LarsbuchApprovers, BoundAddContractHashes)));
         Assert.Equal(TrustFacet.Untrusted, projection.Trust);
         AssertReason(projection.TrustGapReasons, "approval PR '201' is not merged");
     }
